@@ -79,3 +79,56 @@ h3 {
     font-family: 'WhimsyFonts';
     color: rgb(0, 83, 131);
 }
+
+/* Projects page: 3 columns of project cards */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.project {
+  text-align: center;
+}
+
+.project h3 {
+  font-size: 24px;
+  margin: 8px 0 4px;
+}
+
+.project p {
+  margin: 0;
+}
+
+/* Project pictures and the "?" boxes are all the same size */
+.project img,
+.placeholder {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 315 / 250;
+  object-fit: cover;
+  border: 3px solid #000000;
+  transition: transform 0.15s;
+}
+
+.project img:hover {
+  transform: rotate(-2deg) scale(1.03);
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60px;
+  background-color: #c5e5ff;
+}
+
+/* On phones, use 1 column so the pictures aren't tiny */
+@media (max-width: 600px) {
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+}
