@@ -132,3 +132,22 @@ h3 {
     grid-template-columns: 1fr;
   }
 }
+
+/* Logo: logo-walk.png has 9 pictures side by side.
+   Picture 1 is standing still, 2 to 9 are the walk. */
+.logo {
+  width: 100px;
+  height: 119px;
+  background-image: url('images/logo-walk.png');
+  background-size: 900px 119px;
+  background-position: 0 0;
+}
+
+.logo:hover {
+  animation: walk 0.8s steps(8) infinite;
+}
+
+@keyframes walk {
+  from { background-position: -100px 0; }
+  to { background-position: -900px 0; }
+}
