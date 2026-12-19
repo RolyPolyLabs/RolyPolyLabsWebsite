@@ -2,7 +2,10 @@
     font-family: 'WebsiteFonts';
     src: url('fonts/PatrickHand-Regular.ttf') format('truetype');
 }
-
+@font-face {
+    font-family: 'WhimsyFonts';
+    src: url('fonts/NovaRound-Regular.ttf') format('truetype');
+}
 
 body {
     text-align: left;
@@ -60,4 +63,19 @@ header {
     display: flex;
     align-items: center;
     gap: 20px;
+}
+.topnav a[href="#about"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+h2 {
+    font-size: 35px;
+    text-decoration: underline;
+}
+h3 {
+    font-size: 30px;
+}
+.whimsy {
+    font-family: 'WhimsyFonts';
+    color: rgb(0, 83, 131);
 }
