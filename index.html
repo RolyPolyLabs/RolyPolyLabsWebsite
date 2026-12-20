@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RolyPoly Labs</title>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
     <header class="header">
@@ -30,11 +30,24 @@
         <h1 style="text-decoration: underline;">Welcome to RolyPoly Labs!</h1>
         <h3>Use the links above to look around.</h3>
         <h4>Heres some drawings for your enjoyment:</h4>
+
+        <!-- Arrange your drawings here!
+             Order:   move an <img> line up or down
+             --size:  how wide it is
+             --tilt:  lean right (5deg) or left (-5deg)
+             --right: slide right (20px) or left (-20px)
+             --down:  slide down (20px) or up (-20px) -->
+        <div class="gallery">
+            <img src="images/ElfDerp.png" alt="Roly poly dressed as an elf" style="--size: 170px; --tilt: -4deg; --right: 0px; --down: 0px;">
+            <img src="images/SantaDerp.png" alt="Roly poly dressed as Santa" style="--size: 240px; --tilt: 0deg; --right: 0px; --down: 0px;">
+            <img src="images/Brainy Dude.png" alt="Roly poly with a big pink brain" style="--size: 170px; --tilt: 4deg; --right: 0px; --down: 0px;">
+        </div>
     </main>
     <footer class="footer">
     <p>Made by RolyPoly Labs</p>
         <a href="https://rolypolylabs.itch.io" target="_blank">itch.io</a>
         <a href="https://github.com/RolyPolyLabs" target="_blank">GitHub</a>
     </footer>
+    <script src="player.js?v=4"></script>
 </body>
 </html>
