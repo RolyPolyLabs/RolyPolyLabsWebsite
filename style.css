@@ -151,3 +151,14 @@ h3 {
   from { background-position: -100px 0; }
   to { background-position: -900px 0; }
 }
+.footer {
+  margin-top: 40px;
+  padding: 14px 8px;
+  border-top: 4px solid #000000;
+  text-align: center;
+}
+
+.footer a {
+  margin: 0 10px;
+  color: #000000;
+}
