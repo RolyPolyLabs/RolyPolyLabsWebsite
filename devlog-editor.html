@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="images/BrowserIcon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Devlog Editor - RolyPoly Labs</title>
+    <link rel="stylesheet" href="style.css?v=10">
+    <style>
+        body { padding: 0 16px 40px; }
+        .editor { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; max-width: 1200px; margin: 0 auto; }
+        @media (max-width: 800px) { .editor { grid-template-columns: 1fr; } }
+        .box { border: 3px solid #000; border-radius: 12px; padding: 14px; margin-bottom: 20px; }
+        label { display: block; font-size: 20px; margin: 10px 0 4px; }
+        input, textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 18px; padding: 6px 8px; border: 3px solid #000; border-radius: 8px; }
+        textarea { min-height: 220px; resize: vertical; }
+        .hint { font-size: 15px; margin: 4px 0 0; color: #444; }
+        button { font: inherit; font-size: 18px; padding: 6px 16px; margin: 10px 6px 0 0; cursor: pointer; background: #fff; border: 3px solid #000; border-radius: 10px; }
+        button:hover { background: #c5e5ff; }
+        button.main { background: #6cc9e6; }
+        .post-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 2px dashed #000; }
+        .post-row span { flex: 1; }
+        .post-row button { margin: 0; padding: 2px 10px; font-size: 16px; }
+        .post-row.editing { background: #c5e5ff; }
+        #status { font-size: 20px; margin: 10px 0 0; }
+        .unsaved { color: #c00000; }
+    </style>
+</head>
+<body>
+    <h1 style="text-decoration: underline;">Devlog Editor</h1>
+    <p>Write a post, click <b>Add post</b>, then click <b>Save</b>. Then commit and push!</p>
+
+    <div class="box" style="max-width: 1166px; margin: 0 auto 20px;">
+        <b>Website folder:</b> <span id="folder-name">not connected</span>
+        <button id="connect">Connect website folder</button>
+        <p class="hint">Only needed once. Pick your <b>RolyPolyLabsWebsite</b> folder and allow the editor to change it. This needs Chrome or Edge.</p>
+    </div>
+
+    <div class="editor">
+        <div>
+            <div class="box">
+                <h2 id="form-title" style="margin-top: 0;">New post</h2>
+
+                <label for="title">Title</label>
+                <input id="title" placeholder="Added double jump!">
+
+                <label for="date">Date</label>
+                <input id="date" type="date">
+
+                <label for="game">Game or project (optional)</label>
+                <input id="game" list="games" placeholder="A Boring Platformer">
+                <datalist id="games"></datalist>
+
+                <label for="image">Picture (optional)</label>
+                <input id="image" placeholder="my-screenshot.png">
+                <button id="upload">Upload picture</button>
+                <button id="no-image">Remove picture</button>
+                <input id="image-picker" type="file" accept="image/*" hidden>
+                <p class="hint">Pick a picture from anywhere on your computer. It gets copied into your <b>images</b> folder.</p>
+
+                <label for="text">What happened?</label>
+                <textarea id="text" placeholder="Leave a blank line to start a new paragraph."></textarea>
+
+                <button id="add" class="main">Add post</button>
+                <button id="clear">Clear</button>
+            </div>
+
+            <div class="box">
+                <h2 style="margin-top: 0;">Your posts</h2>
+                <div id="list"></div>
+                <button id="save" class="main">Save</button>
+                <p id="status">Everything is saved.</p>
+            </div>
+        </div>
+
+        <div>
+            <h2 style="margin-top: 0;">Preview</h2>
+            <div id="preview" class="devlog"></div>
+        </div>
+    </div>
+
+    <script src="devlog-posts.js"></script>
+    <script src="devlog.js"></script>
+    <script>
+        // Copy of your posts that you change here until you save
+        let posts = typeof devlogPosts === "undefined" ? [] : structuredClone(devlogPosts);
+        let editing = -1;        // which post is being edited (-1 means a new one)
+        let unsaved = false;
+        let fileHandle = null;   // the devlog-posts.js file, once you've picked it
+
+        const $ = (id) => document.getElementById(id);
+        const fields = ["title", "date", "game", "image", "text"];
+
+        function today() {
+            const d = new Date();
+            return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        }
+
+        function readForm() {
+            const post = {};
+            for (const f of fields) post[f] = $(f).value.trim();
+            return post;
+        }
+
+        function fillForm(post) {
+            for (const f of fields) $(f).value = post[f] || "";
+            if (!$("date").value) $("date").value = today();
+            showPreview();
+        }
+
+        function showPreview() {
+            $("preview").replaceChildren(makePost(readForm()));
+        }
+
+        function setUnsaved(value) {
+            unsaved = value;
+            $("status").textContent = value ? "You have changes that aren't saved yet!" : "Everything is saved.";
+            $("status").className = value ? "unsaved" : "";
+        }
+
+        function showList() {
+            $("list").replaceChildren();
+            if (posts.length === 0) $("list").textContent = "No posts yet.";
+            posts.forEach((post, i) => {
+                const row = document.createElement("div");
+                row.className = "post-row" + (i === editing ? " editing" : "");
+                const name = document.createElement("span");
+                name.textContent = (post.date || "") + "  " + (post.title || "Untitled");
+                row.appendChild(name);
+                const buttons = [
+                    ["Up", () => move(i, -1)],
+                    ["Down", () => move(i, 1)],
+                    ["Edit", () => startEditing(i)],
+                    ["Delete", () => remove(i)],
+                ];
+                for (const [label, action] of buttons) {
+                    const b = document.createElement("button");
+                    b.textContent = label;
+                    b.addEventListener("click", action);
+                    row.appendChild(b);
+                }
+                $("list").appendChild(row);
+            });
+
+            // Suggest games you've already used
+            const games = [...new Set(posts.map((p) => p.game).filter(Boolean))];
+            $("games").replaceChildren(...games.map((g) => Object.assign(document.createElement("option"), { value: g })));
+        }
+
+        function startEditing(i) {
+            editing = i;
+            fillForm(posts[i]);
+            $("form-title").textContent = "Editing a post";
+            $("add").textContent = "Save changes";
+            showList();
+            window.scrollTo(0, 0);
+        }
+
+        function clearForm() {
+            editing = -1;
+            fillForm({ date: today() });
+            $("form-title").textContent = "New post";
+            $("add").textContent = "Add post";
+            showList();
+        }
+
+        function move(i, step) {
+            const j = i + step;
+            if (j < 0 || j >= posts.length) return;
+            [posts[i], posts[j]] = [posts[j], posts[i]];
+            if (editing === i) editing = j;
+            else if (editing === j) editing = i;
+            setUnsaved(true);
+            showList();
+        }
+
+        function remove(i) {
+            if (!confirm('Delete "' + (posts[i].title || "Untitled") + '"?')) return;
+            posts.splice(i, 1);
+            if (editing === i) clearForm();
+            else if (editing > i) editing--;
+            setUnsaved(true);
+            showList();
+        }
+
+        $("add").addEventListener("click", () => {
+            const post = readForm();
+            if (!post.title) { alert("Give your post a title first!"); return; }
+            if (editing >= 0) posts[editing] = post;
+            else posts.unshift(post); // new posts go at the top
+            setUnsaved(true);
+            clearForm();
+        });
+
+        $("clear").addEventListener("click", clearForm);
+
+        for (const f of fields) $(f).addEventListener("input", showPreview);
+
+        // Builds the text that goes in devlog-posts.js
+        function makeFileText() {
+            return "// Your devlog posts, newest first.\n" +
+                "// Use devlog-editor.html to change this file instead of typing in it.\n" +
+                "const devlogPosts = " + JSON.stringify(posts, null, 4) + ";\n";
+        }
+
+        // ===== WEBSITE FOLDER =====
+        // The browser remembers which folder you picked, so you only pick it once.
+        let folder = null;
+
+        function openMemory() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open("devlog-editor", 1);
+                request.onupgradeneeded = () => request.result.createObjectStore("folders");
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function remember(handle) {
+            const db = await openMemory();
+            db.transaction("folders", "readwrite").objectStore("folders").put(handle, "website");
+        }
+
+        async function recall() {
+            const db = await openMemory();
+            return new Promise((resolve) => {
+                const request = db.transaction("folders").objectStore("folders").get("website");
+                request.onsuccess = () => resolve(request.result || null);
+                request.onerror = () => resolve(null);
+            });
+        }
+
+        function showFolder() {
+            $("folder-name").textContent = folder ? folder.name : "not connected";
+            $("connect").textContent = folder ? "Pick a different folder" : "Connect website folder";
+        }
+
+        async function connect() {
+            if (!window.showDirectoryPicker) {
+                alert("Saving straight to your folder needs Chrome or Edge.");
+                return false;
+            }
+            try {
+                const picked = await showDirectoryPicker({ id: "website", mode: "readwrite" });
+                try {
+                    await picked.getFileHandle("devlog-posts.js");
+                } catch {
+                    alert("That folder doesn't have devlog-posts.js in it. Pick your RolyPolyLabsWebsite folder.");
+                    return false;
+                }
+                folder = picked;
+                await remember(folder);
+                showFolder();
+                return true;
+            } catch (error) {
+                if (error.name !== "AbortError") alert("Couldn't connect: " + error.message);
+                return false;
+            }
+        }
+
+        // Makes sure the editor is still allowed to change the folder
+        async function allowed() {
+            if (!folder) return false;
+            if (!folder.queryPermission) return true;
+            const options = { mode: "readwrite" };
+            if ((await folder.queryPermission(options)) === "granted") return true;
+            return (await folder.requestPermission(options)) === "granted";
+        }
+
+        async function readyToWrite() {
+            if (folder && (await allowed())) return true;
+            return await connect();
+        }
+
+        $("connect").addEventListener("click", connect);
+
+        // ===== SAVE =====
+        $("save").addEventListener("click", async () => {
+            const text = makeFileText();
+            try {
+                if (window.showDirectoryPicker) {
+                    if (!(await readyToWrite())) return;
+                    const file = await folder.getFileHandle("devlog-posts.js");
+                    const writer = await file.createWritable();
+                    await writer.write(text);
+                    await writer.close();
+                    setUnsaved(false);
+                } else {
+                    // Other browsers: download it, then move it into your website folder
+                    const link = document.createElement("a");
+                    link.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+                    link.download = "devlog-posts.js";
+                    link.click();
+                    setUnsaved(false);
+                    alert("Downloaded devlog-posts.js. Move it into your website folder and replace the old one.");
+                }
+            } catch (error) {
+                alert("Couldn't save: " + error.message);
+            }
+        });
+
+        // ===== UPLOAD PICTURES =====
+        $("upload").addEventListener("click", async () => {
+            if (!(await readyToWrite())) return;
+            $("image-picker").click();
+        });
+
+        $("no-image").addEventListener("click", () => {
+            $("image").value = "";
+            showPreview();
+        });
+
+        // Spaces and odd symbols break links online, so file names get cleaned up
+        function cleanName(name) {
+            const dot = name.lastIndexOf(".");
+            const base = (dot > 0 ? name.slice(0, dot) : name).replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "picture";
+            const ending = dot > 0 ? name.slice(dot).toLowerCase() : ".png";
+            return [base, ending];
+        }
+
+        async function exists(dir, name) {
+            try { await dir.getFileHandle(name); return true; } catch { return false; }
+        }
+
+        $("image-picker").addEventListener("change", async () => {
+            const file = $("image-picker").files[0];
+            $("image-picker").value = "";
+            if (!file) return;
+            try {
+                const images = await folder.getDirectoryHandle("images", { create: true });
+                const [base, ending] = cleanName(file.name);
+                // Don't replace a different picture that has the same name
+                let name = base + ending;
+                for (let n = 2; await exists(images, name); n++) name = base + "-" + n + ending;
+                const writer = await (await images.getFileHandle(name, { create: true })).createWritable();
+                await writer.write(file);
+                await writer.close();
+                $("image").value = name;
+                showPreview();
+            } catch (error) {
+                alert("Couldn't upload the picture: " + error.message);
+            }
+        });
+
+        recall().then((handle) => { folder = handle; showFolder(); }).catch(() => {});
+
+        // Warn before closing the page with unsaved changes
+        window.addEventListener("beforeunload", (event) => {
+            if (unsaved) event.preventDefault();
+        });
+
+        clearForm();
+    </script>
+</body>
+</html>

@@ -296,3 +296,43 @@ h3 {
 body {
   padding-bottom: 250px;
 }
+
+/* Devlog page: each post is a hand-drawn card */
+.devlog {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.post {
+  margin-bottom: 30px;
+  padding: 16px 22px;
+  border: 3px solid #000000;
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+}
+
+.post h2 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.post-info {
+  margin: 2px 0 10px;
+  color: #444444;
+}
+
+/* The game name next to the date */
+.post-tag {
+  margin-left: 10px;
+  padding: 1px 10px;
+  color: #000000;
+  background-color: #c5e5ff;
+  border: 2px solid #000000;
+  border-radius: 10px;
+}
+
+.post img {
+  display: block;
+  max-width: 100%;
+  margin: 10px auto;
+  border: 3px solid #000000;
+}
