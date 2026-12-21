@@ -4,6 +4,8 @@ hi!! this is my personal website :D
 
 This was created for hackclub terra 
 
+I've been wanting a personal website to attach to the bottom of my crappy emails, now i have one >:)
+
 It's where i put my games, my drawings, and whatever else i'm working on. 
 
 **check it out here:** https://rolypolylabs.github.io/RolyPolyLabsWebsite/about.html
@@ -30,3 +32,4 @@ please don't steal my derps though, draw your own
 ---
 
 Made by RolyPoly Labs • [itch.io](https://rolypolylabs.itch.io) • [GitHub](https://github.com/RolyPolyLabs)
+![alt text](image.png)
