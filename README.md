@@ -16,8 +16,11 @@ It's where i put my games, my drawings, and whatever else i'm working on.
 - **devlog**: updates on what i'm working on
 - **contact**: how to reach me 
 
+## cool stuff
 
-
+- the logo walks when you hover over it
+- a music player with a little DJ roly poly that dances while music plays
+- a devlog editor so i can post updates :P
 
 ## license
 
